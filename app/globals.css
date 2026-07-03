@@ -116,9 +116,12 @@ body {
   min-height: 100vh;
 }
 
+/* Jangan kunci tinggi html/body ke viewport (height: 100%) —
+   Lenis menghitung batas scroll dari tinggi documentElement,
+   jadi height terkunci membuat scroll mentok saat konten bertambah */
 html,
 body {
-  height: 100%;
+  min-height: 100%;
 }
 
 /* ==========================================================================

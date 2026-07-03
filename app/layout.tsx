@@ -8,6 +8,7 @@ import Header from "@/components/header"
 import MobileNav from "@/components/mobile-nav"
 import Footer from "@/components/footer"
 import CTASection from "@/components/cta-section"
+import GiantName from "@/components/giant-name"
 import { getGitHubAvatarUrl } from "@/lib/github-config"
 
 // Font lokal: Satoshi untuk body, Clash Display untuk heading
@@ -100,7 +101,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="relative flex h-full min-h-dvh flex-col bg-bg-900 text-text-primary">
+      <body className="relative flex min-h-dvh flex-col bg-bg-900 text-text-primary">
         <DynamicFavicon />
         <VignetteOverlay />
         <SmoothScroll>
@@ -118,6 +119,8 @@ export default function RootLayout({
               >
                 {children}
                 <CTASection />
+                {/* Nama raksasa full-width di atas footer */}
+                <GiantName />
               </div>
             </main>
             <Footer />

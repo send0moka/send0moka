@@ -8,7 +8,8 @@ import { FOOTER_SOCIAL_LINKS } from "@/lib/data/social-links"
 export default function Footer() {
   return (
     <AnimateOnScroll delay={0} duration={0.6}>
-      <footer className="max-screen w-full flex flex-col sm:flex-row justify-between items-center gap-4 !py-10 !mb-24 px-4 sm:px-6">
+      {/* mb-24 hanya di mobile: memberi ruang untuk bottom-nav; desktop tanpa margin */}
+      <footer className="max-screen w-full flex flex-col sm:flex-row justify-between items-center gap-4 !py-10 !mb-24 sm:!mb-0 px-4 sm:px-6">
         {/* Tahun otomatis mengikuti tahun berjalan */}
         <p className="text-text-secondary text-sm font-satoshi text-center sm:text-left">
           © {new Date().getFullYear()} Jehian. All rights reserved.

@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import ThemeToggle from "./theme-toggle"
@@ -149,12 +150,15 @@ export default function Header() {
         }}
       >
         {/* Logo */}
-        <Link
-          className="font-clash-display text-2xl font-medium sm:text-xl flex items-center"
-          href="/"
-          data-lenis-prevent
-        >
-          JH
+        <Link className="flex items-center" href="/" data-lenis-prevent>
+          <Image
+            src="/logo.webp"
+            alt="Logo Jehian"
+            width={400}
+            height={400}
+            className="size-8 sm:size-7 object-contain rounded-full"
+            priority
+          />
         </Link>
 
         {/* Menu desktop */}
