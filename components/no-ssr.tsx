@@ -7,7 +7,8 @@ interface NoSSRProps {
   fallback?: ReactNode
 }
 
-function NoSSR({ children, fallback = null }: NoSSRProps) {
+// Render children hanya di client; tampilkan fallback saat SSR/hydration
+export default function NoSSR({ children, fallback = null }: NoSSRProps) {
   const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
@@ -20,5 +21,3 @@ function NoSSR({ children, fallback = null }: NoSSRProps) {
 
   return <>{children}</>
 }
-
-export default NoSSR

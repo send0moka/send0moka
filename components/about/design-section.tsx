@@ -1,21 +1,15 @@
-import {
-  BrainCircuit,
-  CodeXml,
-  PencilRuler,
-  PenLine,
-  ShieldCheck,
-  Sparkle,
-} from "lucide-react"
+import { Sparkle } from "lucide-react"
 import AnimateOnScroll from "../animate-on-scroll"
+import { DESIGN_PROCESS_STEPS } from "@/lib/data/design-process"
+import type { ProcessStep as ProcessStepData } from "@/types"
 
-interface ProcessStepProps {
-  icon: React.ComponentType<{ size: number; className: string }>
-  stepNumber: string
-  title: string
-  description: string
-}
-
-const ProcessStep = ({ icon: Icon, stepNumber, title, description }: ProcessStepProps) => (
+// Kartu satu langkah proses desain
+const ProcessStep = ({
+  icon: Icon,
+  stepNumber,
+  title,
+  description,
+}: ProcessStepData) => (
   <AnimateOnScroll delay={0.6} duration={0.6}>
     <div className="flex flex-col gap-3 sm:gap-4 !border !border-text-secondary/50 !p-4 sm:!p-5 md:!p-6 rounded-2xl sm:rounded-3xl w-full min-w-0 sm:w-80">
       <Icon
@@ -32,43 +26,12 @@ const ProcessStep = ({ icon: Icon, stepNumber, title, description }: ProcessStep
   </AnimateOnScroll>
 )
 
-const DESIGN_PROCESS_STEPS = [
-  {
-    icon: BrainCircuit,
-    stepNumber: "01",
-    title: "Strategize",
-    description: "To create something awesome, one must first talk about the details. Planning is essential."
-  },
-  {
-    icon: PenLine,
-    stepNumber: "02",
-    title: "Wireframe",
-    description: "After hashing out the details of the website, it's easy to throw the ideas onto pen & paper."
-  },
-  {
-    icon: PencilRuler,
-    stepNumber: "03",
-    title: "Design",
-    description: "The most fun part of all - adding pizzaz to the wirefreames and bring it to life."
-  },
-  {
-    icon: CodeXml,
-    stepNumber: "04",
-    title: "Development",
-    description: "The design may be final but it needs to be functional and practical. Development is key."
-  },
-  {
-    icon: ShieldCheck,
-    stepNumber: "05",
-    title: "Quality Assurance",
-    description: "Website load times, SEO, file optimization, etc., weigh in to the quality of the site."
-  }
-]
-
+// Section proses desain di halaman About
 export default function DesignSection() {
   return (
     <AnimateOnScroll delay={0.4} duration={0.6}>
       <section className="py-10 sm:py-14 lg:py-16 flex flex-col gap-6 sm:gap-8 lg:gap-10 px-4 sm:px-6">
+        {/* Label, judul, deskripsi */}
         <aside className="container max-screen">
           <AnimateOnScroll delay={0} duration={0.6}>
             <div className="mb-3 sm:mb-4 flex w-fit items-center gap-1.5 sm:gap-2 text-highlight-primary">
@@ -90,6 +53,8 @@ export default function DesignSection() {
             </p>
           </AnimateOnScroll>
         </aside>
+
+        {/* Grid kartu langkah */}
         <aside className="container max-screen grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 max-w-5xl w-full">
           {DESIGN_PROCESS_STEPS.map((step) => (
             <ProcessStep

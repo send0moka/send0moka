@@ -1,3 +1,6 @@
+// Konfigurasi Tailwind (legacy, era v3).
+// NOTE: project memakai Tailwind v4 CSS-first (lihat app/globals.css),
+// file ini dipertahankan sebagai referensi token warna & animasi.
 /** @type {import('tailwindcss').Config} */
 const config = {
   darkMode: ["class"],
@@ -17,10 +20,13 @@ const config = {
       },
     },
     extend: {
+      // Font kustom
       fontFamily: {
         'satoshi': ['Satoshi', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         'clash-display': ['Clash Display', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-      }, colors: {
+      },
+      // Palet warna situs + token shadcn/ui
+      colors: {
         'text-primary': '#ffffff',
         'text-secondary': '#a1a1aa',
         'bg-900': '#0a0a0a',
@@ -67,6 +73,7 @@ const config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // Keyframes accordion & marquee
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -89,6 +96,7 @@ const config = {
     },
   },
   plugins: [
+    // Warna text selection mengikuti highlight
     function ({ addBase }) {
       addBase({
         '::selection': {

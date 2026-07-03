@@ -5,14 +5,16 @@ import dynamic from "next/dynamic"
 import AnimateOnScroll from "./animate-on-scroll"
 import NoSSR from "./no-ssr"
 
-// Dynamic import untuk menghindari hydration errors
-const TestimonialsCarousel = dynamic(() => import('./testimonials-carousel'), {
-  ssr: false
+// Carousel dimuat dinamis tanpa SSR untuk menghindari hydration error
+const TestimonialsCarousel = dynamic(() => import("./testimonials-carousel"), {
+  ssr: false,
 })
 
-function TestimonialsSection() {
+// Section testimoni: judul di kiri, carousel di kanan
+export default function TestimonialsSection() {
   return (
     <section className="max-screen flex flex-col lg:flex-row gap-8 lg:gap-0 !mt-12 sm:!mt-16 lg:!mt-20 py-10 sm:py-12 lg:py-16 px-4 sm:px-6">
+      {/* Kolom kiri: label, judul, deskripsi */}
       <div className="w-full lg:w-1/3 min-w-0">
         <AnimateOnScroll delay={0}>
           <div className="mb-3 sm:mb-4 flex w-fit items-center gap-1.5 sm:gap-2 text-highlight-primary">
@@ -34,11 +36,14 @@ function TestimonialsSection() {
           </p>
         </AnimateOnScroll>
       </div>
+
+      {/* Kolom kanan: carousel dengan skeleton sebagai fallback */}
       <NoSSR
         fallback={
           <div className="w-full lg:w-2/3 min-w-0">
             <div className="relative">
               <div className="flex items-center justify-center min-h-[240px] sm:min-h-[300px]">
+                {/* Skeleton kartu testimoni */}
                 <div className="animate-pulse w-full max-w-3xl">
                   <div className="bg-bg-800 border border-bg-700 rounded-2xl p-4 sm:p-6 md:p-8">
                     <div className="flex gap-4 items-center mb-4">
@@ -65,5 +70,3 @@ function TestimonialsSection() {
     </section>
   )
 }
-
-export default TestimonialsSection

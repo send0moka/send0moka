@@ -4,13 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import ThemeToggle from "./theme-toggle"
-
-const NAV_ITEMS = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
-  { href: "/til", label: "T.I.L", disabled: true },
-]
+import { NAV_ITEMS } from "@/lib/data/navigation"
 
 interface NavItemProps {
   href: string
@@ -19,7 +13,9 @@ interface NavItemProps {
   disabled?: boolean
 }
 
+// Satu item menu dengan animasi teks flip saat hover
 function NavItem({ href, label, isActive, disabled }: NavItemProps) {
+  // Item nonaktif: redup + badge "soon!"
   if (disabled) {
     return (
       <li className="group relative">
@@ -41,18 +37,25 @@ function NavItem({ href, label, isActive, disabled }: NavItemProps) {
 
   return (
     <li className="group relative">
-      <Link className={isActive ? "active-link" : ""} href={href} data-lenis-prevent>
+      <Link
+        className={isActive ? "active-link" : ""}
+        href={href}
+        data-lenis-prevent
+      >
         <span
           className={`relative inline-flex items-center overflow-hidden ${
             isActive ? "-translate-y-[1px]" : ""
           }`}
         >
+          {/* Titik hijau berdenyut untuk halaman aktif */}
           {isActive && (
             <div className="size-[6px] rounded-full bg-highlight-primary !mr-2 animate-pulse" />
           )}{" "}
+          {/* Teks asli, naik keluar saat hover */}
           <div className="translate-y-0 skew-y-0 transform-gpu transition-transform duration-500 group-hover:-translate-y-[110%] group-hover:skew-y-12">
             {label}
           </div>
+          {/* Teks duplikat, masuk dari bawah saat hover */}
           <div
             className={`text-text-primary absolute translate-y-[110%] skew-y-12 transform-gpu transition-transform duration-500 group-hover:translate-y-0 group-hover:skew-y-0 ml-6 ${
               isActive ? "translate-x-[14px]" : ""
@@ -66,41 +69,47 @@ function NavItem({ href, label, isActive, disabled }: NavItemProps) {
   )
 }
 
+// Header sticky yang menyempit bertahap saat scroll
 export default function Header() {
   const pathname = usePathname()
-  const [isVisible, setIsVisible] = useState(false)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const [isVisible, setIsVisible] = useState(false) // animasi muncul awal
+  const [scrollProgress, setScrollProgress] = useState(0) // level 0/1/2
   const [lastScrollY, setLastScrollY] = useState(0)
+
+  // Tampilkan header setelah delay singkat
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 300)
     return () => clearTimeout(timer)
   }, [])
-  // Only use native scroll for maxWidth responsiveness
+
+  // Pantau scroll untuk menentukan lebar nav (3 level)
   useEffect(() => {
     const handleNativeScroll = () => {
       const scrollY = window.scrollY
       const isScrollingUp = scrollY < lastScrollY
 
-      // Three-level scroll system
+      // Level scroll: 0 = penuh, 1 = sedang, 2 = kecil (pill)
       let progress
       if (isScrollingUp && scrollY < 25) {
-        progress = 0 // Immediate snap to full width when near top (1280px)
+        progress = 0 // langsung kembali penuh saat dekat atas (1280px)
       } else if (scrollY >= 25 && scrollY < 100) {
-        progress = 1 // First scroll level (940px)
+        progress = 1 // level pertama (940px)
       } else if (scrollY >= 100) {
-        progress = 2 // Second scroll level (600px)
+        progress = 2 // level kedua (600px)
       } else {
-        progress = 0 // Default to 1280px
+        progress = 0 // default 1280px
       }
 
       setScrollProgress(progress)
       setLastScrollY(scrollY)
     }
 
-    // Direct scroll event without RAF for maximum speed
+    // Listener scroll langsung (tanpa RAF) agar responsif
     window.addEventListener("scroll", handleNativeScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleNativeScroll)
-  }, [lastScrollY]) // Calculate maxWidth and styles based on scroll progress
+  }, [lastScrollY])
+
+  // Style nav sesuai level scroll
   const getNavStyles = () => {
     if (scrollProgress === 0) {
       return {
@@ -118,7 +127,7 @@ export default function Header() {
       return {
         maxWidth: "600px",
         className: "rounded-full backdrop-blur-lg !border !border-bg-700",
-        backgroundColor: "var(--bg-900)", // Uses CSS variable for both dark and light mode
+        backgroundColor: "var(--bg-900)", // variabel CSS, ikut dark/light
       }
     }
   }
@@ -139,6 +148,7 @@ export default function Header() {
           backgroundColor: navStyles.backgroundColor,
         }}
       >
+        {/* Logo */}
         <Link
           className="font-clash-display text-2xl font-medium sm:text-xl flex items-center"
           href="/"
@@ -147,6 +157,7 @@ export default function Header() {
           JH
         </Link>
 
+        {/* Menu desktop */}
         <ul className="text-text-secondary hidden gap-6 text-sm sm:flex items-center">
           {NAV_ITEMS.map((item) => (
             <NavItem
@@ -159,6 +170,7 @@ export default function Header() {
           ))}
         </ul>
 
+        {/* Toggle tema */}
         <div className="flex items-center justify-center gap-4">
           <ThemeToggle />
         </div>

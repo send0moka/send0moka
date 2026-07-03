@@ -14,9 +14,11 @@ interface ScrollRevealProps {
   containerClassName?: string
   textClassName?: string
   rotationEnd?: string
-  wordAnimationEnd?: string
+  wordAnimationEnd?: string // dipertahankan untuk kompatibilitas API
 }
 
+// Teks muncul kata per kata saat scroll (GSAP ScrollTrigger):
+// rotasi container + fade + blur per kata
 const ScrollReveal: React.FC<ScrollRevealProps> = ({
   children,
   scrollContainerRef,
@@ -30,6 +32,8 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
   wordAnimationEnd = "bottom bottom",
 }) => {
   const containerRef = useRef<HTMLHeadingElement>(null)
+
+  // Pecah teks jadi <span> per kata agar bisa dianimasikan terpisah
   const splitText = useMemo(() => {
     const text = typeof children === "string" ? children : ""
     return text.split(/(\s+)/).map((word, index) => {
@@ -44,40 +48,33 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
   useEffect(() => {
     const el = containerRef.current
-    if (!el) {
-      console.warn("ScrollReveal: Container ref not found")
-      return
-    }
+    if (!el) return
 
+    // Scroller custom atau window
     const scroller =
       scrollContainerRef && scrollContainerRef.current
         ? scrollContainerRef.current
         : window
 
-    // Clear any existing ScrollTriggers for this element
+    // Bersihkan trigger lama milik elemen ini
     ScrollTrigger.getAll().forEach((trigger) => {
       if (trigger.trigger === el) trigger.kill()
     })
 
-    // Set element visible immediately
+    // Tampilkan elemen (awalnya hidden untuk cegah flash)
     gsap.set(el, { visibility: "visible" })
 
     const wordElements = el.querySelectorAll<HTMLElement>(".word")
-    console.log("ScrollReveal: Found", wordElements.length, "word elements")
+    if (wordElements.length === 0) return
 
-    if (wordElements.length === 0) {
-      console.warn("ScrollReveal: No .word elements found")
-      return
-    }
-
-    // Set initial states
+    // State awal kata: redup + blur
     gsap.set(wordElements, {
       opacity: baseOpacity,
       filter: enableBlur ? `blur(${blurStrength}px)` : "none",
       willChange: "opacity, filter",
     })
 
-    // Container rotation animation
+    // Animasi rotasi container mengikuti scroll
     gsap.fromTo(
       el,
       { transformOrigin: "0% 50%", rotate: baseRotation },
@@ -90,44 +87,41 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
           start: "top bottom",
           end: rotationEnd,
           scrub: true,
-          onUpdate: (self) => {
-            console.log("Rotation progress:", self.progress)
-          },
         },
       }
-    ) // Opacity animation
+    )
+
+    // Animasi opacity per kata (stagger)
     gsap.to(wordElements, {
       ease: "none",
       opacity: 1,
-      stagger: 0.1, // Increased from 0.05 to 0.1 for slower reveal
+      stagger: 0.1,
       scrollTrigger: {
         trigger: el,
         scroller,
-        start: "top bottom-=10%", // Changed from bottom-=20% to bottom-=10%
-        end: "center center", // Changed from wordAnimationEnd to center center for longer animation
-        scrub: 1, // Added scrub delay for smoother animation
-        onUpdate: (self) => {
-          console.log("Opacity progress:", self.progress)
-        },
+        start: "top bottom-=10%",
+        end: "center center",
+        scrub: 1, // scrub berjeda agar lebih halus
       },
     })
 
-    // Blur animation (if enabled)
+    // Animasi blur per kata (jika aktif)
     if (enableBlur) {
       gsap.to(wordElements, {
         ease: "none",
         filter: "blur(0px)",
-        stagger: 0.1, // Increased from 0.05 to 0.1
+        stagger: 0.1,
         scrollTrigger: {
           trigger: el,
           scroller,
-          start: "top bottom-=10%", // Changed from bottom-=20% to bottom-=10%
-          end: "center center", // Changed from wordAnimationEnd to center center
-          scrub: 1, // Added scrub delay
+          start: "top bottom-=10%",
+          end: "center center",
+          scrub: 1,
         },
       })
     }
 
+    // Bersihkan semua trigger saat unmount
     return () => {
       ScrollTrigger.getAll().forEach((trigger) => {
         if (trigger.trigger === el) trigger.kill()
@@ -142,6 +136,7 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
     wordAnimationEnd,
     blurStrength,
   ])
+
   return (
     <h2
       ref={containerRef}

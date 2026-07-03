@@ -1,16 +1,23 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+// Konfigurasi ESLint (flat config) untuk Next.js 16
+// `next lint` sudah dihapus di v16 — jalankan via `npm run lint` (ESLint CLI)
+import { defineConfig, globalIgnores } from "eslint/config"
+import nextVitals from "eslint-config-next/core-web-vitals"
+import nextTs from "eslint-config-next/typescript"
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const eslintConfig = defineConfig([
+  // Aturan bawaan Next.js + Core Web Vitals
+  ...nextVitals,
+  // Aturan khusus TypeScript
+  ...nextTs,
+  {
+    rules: {
+      // Pola `setMounted(true)` di effect dipakai sengaja untuk
+      // deteksi mounted (anti hydration mismatch) — cukup warning
+      "react-hooks/set-state-in-effect": "warn",
+    },
+  },
+  // Folder hasil build tidak perlu di-lint
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+])
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-];
-
-export default eslintConfig;
+export default eslintConfig

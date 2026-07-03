@@ -8,7 +8,9 @@ import Header from "@/components/header"
 import MobileNav from "@/components/mobile-nav"
 import Footer from "@/components/footer"
 import CTASection from "@/components/cta-section"
+import { getGitHubAvatarUrl } from "@/lib/github-config"
 
+// Font lokal: Satoshi untuk body, Clash Display untuk heading
 const satoshi = localFont({
   src: "../public/fonts/satoshi/Satoshi-Variable.woff2",
   variable: "--font-satoshi",
@@ -21,8 +23,7 @@ const clashDisplay = localFont({
   weight: "200 700",
 })
 
-const GITHUB_USER_ID = "166832786"
-
+// Metadata global situs (SEO, Open Graph, Twitter)
 export const metadata: Metadata = {
   title: "Jehian — Software Engineer | UI/UX Designer",
   description:
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: `https://avatars.githubusercontent.com/u/${GITHUB_USER_ID}?v=4&s=1200`,
+        url: getGitHubAvatarUrl(1200),
         width: 1200,
         height: 1200,
         alt: "Jehian's Avatar",
@@ -73,12 +74,11 @@ export const metadata: Metadata = {
     title: "Jehian — Software Engineer | UI/UX Designer",
     description:
       "Discover a skilled Software Engineer and UI/UX Designer, renowned for creating impactful software that achieves exceptional results.",
-    images: [
-      `https://avatars.githubusercontent.com/u/${GITHUB_USER_ID}?v=4&s=1200`,
-    ],
+    images: [getGitHubAvatarUrl(1200)],
   },
 }
 
+// Layout root: font, tema, smooth scroll, header/footer, CTA
 export default function RootLayout({
   children,
 }: {
@@ -93,6 +93,7 @@ export default function RootLayout({
       <head>
         <meta name="theme-color" content="#0a0a0a" />
         <meta name="color-scheme" content="dark light" />
+        {/* Terapkan tema sebelum render untuk mencegah flash warna */}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{if(localStorage.theme==='light'||(!('theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.className=document.documentElement.className.replace('dark','light')}else{document.documentElement.className=document.documentElement.className.replace('light','dark')}}catch(_){}`,
@@ -107,6 +108,7 @@ export default function RootLayout({
             <Header />
             <MobileNav />
             <main className="grow">
+              {/* Efek reveal saat halaman pertama kali muncul */}
               <div
                 className="revealFx relative flex w-full flex-col gap-24 justify-center hideRevealFx"
                 style={{

@@ -1,5 +1,6 @@
 "use client"
 
+// Komponen DropdownMenu (shadcn/ui) berbasis Radix UI
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react"

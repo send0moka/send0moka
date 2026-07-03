@@ -8,54 +8,61 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Mail, Phone, MapPin, Send } from "lucide-react"
 
+// Info kontak yang ditampilkan di kolom kiri
+const CONTACT_INFO = [
+  {
+    icon: Mail,
+    label: "Email",
+    value: "hello@jehian.me",
+    href: "mailto:hello@jehian.me",
+  },
+  {
+    icon: Phone,
+    label: "Phone",
+    value: "+1 (555) 123-4567",
+    href: "tel:+15551234567",
+  },
+  {
+    icon: MapPin,
+    label: "Location",
+    value: "San Francisco, CA",
+    href: "#",
+  },
+]
+
+// Section kontak dengan form.
+// NOTE: belum dipakai di halaman manapun.
 export default function ContactSection() {
+  // State isian form
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     subject: "",
-    message: ""
+    message: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  // Update field form sesuai atribut name
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
+  // Submit form (logika kirim belum diimplementasi)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    // Handle form submission logic here
     setTimeout(() => {
       setIsSubmitting(false)
-      // Reset form or show success message
     }, 2000)
   }
-
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "hello@jehian.me",
-      href: "mailto:hello@jehian.me"
-    },
-    {
-      icon: Phone,
-      label: "Phone",
-      value: "+1 (555) 123-4567",
-      href: "tel:+15551234567"
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      value: "San Francisco, CA",
-      href: "#"
-    }
-  ]
 
   return (
     <section id="contact" className="py-20 px-6 bg-muted/50">
       <div className="max-w-6xl mx-auto">
+        {/* Judul section */}
         <div className="text-center mb-16">
           <Badge variant="secondary" className="mb-4">
             Get In Touch
@@ -65,23 +72,23 @@ export default function ContactSection() {
             <span className="text-primary"> next project</span>
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            I&apos;m always interested in hearing about new opportunities and interesting projects. 
+            I&apos;m always interested in hearing about new opportunities and interesting projects.
             Let&apos;s discuss how we can bring your ideas to life.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Info */}
+          {/* Kolom kiri: info kontak */}
           <div className="space-y-8">
             <div className="space-y-6">
-              {contactInfo.map((info, index) => (
+              {CONTACT_INFO.map((info, index) => (
                 <div key={index} className="flex items-center space-x-4">
                   <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
                     <info.icon className="h-5 w-5 text-primary" />
                   </div>
                   <div>
                     <div className="text-sm text-muted-foreground">{info.label}</div>
-                    <a 
+                    <a
                       href={info.href}
                       className="font-medium hover:text-primary transition-colors"
                     >
@@ -92,13 +99,13 @@ export default function ContactSection() {
               ))}
             </div>
 
-            {/* Additional Info */}
+            {/* Kartu info tambahan */}
             <Card className="p-6">
               <h3 className="font-clash text-lg font-semibold mb-4">
                 Let&apos;s Connect
               </h3>
               <p className="text-muted-foreground mb-4">
-                I typically respond within 24 hours. Whether you have a project in mind, 
+                I typically respond within 24 hours. Whether you have a project in mind,
                 want to collaborate, or just want to say hello, I&apos;d love to hear from you!
               </p>
               <div className="space-y-2 text-sm">
@@ -109,7 +116,7 @@ export default function ContactSection() {
             </Card>
           </div>
 
-          {/* Contact Form */}
+          {/* Kolom kanan: form kontak */}
           <Card className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -171,9 +178,10 @@ export default function ContactSection() {
                 />
               </div>
 
-              <Button 
-                type="submit" 
-                size="lg" 
+              {/* Tombol kirim dengan state loading */}
+              <Button
+                type="submit"
+                size="lg"
                 className="w-full"
                 disabled={isSubmitting}
               >

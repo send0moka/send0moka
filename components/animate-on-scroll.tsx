@@ -8,10 +8,11 @@ interface AnimateOnScrollProps {
   delay?: number
   duration?: number
   className?: string
-  /** Jika true, animasi jalan saat mount (fade in) tanpa perlu scroll - untuk konten above the fold */
+  // Jika true, animasi jalan saat mount (tanpa perlu scroll) — untuk konten above the fold
   triggerOnMount?: boolean
 }
 
+// Wrapper animasi fade-in + naik (framer-motion) saat elemen masuk viewport
 export default function AnimateOnScroll({
   children,
   delay = 0,
@@ -25,16 +26,19 @@ export default function AnimateOnScroll({
     setIsClient(true)
   }, [])
 
+  // Saat SSR/awal render: tampilkan tanpa animasi (hindari hydration mismatch)
   if (!isClient) {
     return <div className={className}>{children}</div>
   }
 
+  // Kurva easing sama untuk semua animasi
   const transition = {
     duration,
     delay,
     ease: [0.25, 0.46, 0.45, 0.94] as const,
   }
 
+  // Mode animasi langsung saat mount
   if (triggerOnMount) {
     return (
       <motion.div
@@ -48,6 +52,7 @@ export default function AnimateOnScroll({
     )
   }
 
+  // Mode default: animasi saat elemen terlihat (sekali saja)
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}

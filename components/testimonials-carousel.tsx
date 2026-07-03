@@ -2,53 +2,32 @@
 
 import { useState, useEffect, useRef } from "react"
 import Image from "next/image"
+import ProgressRing from "./testimonials/progress-ring"
+import PreviewCard from "./testimonials/preview-card"
+import { TESTIMONIALS } from "@/lib/data/testimonials"
 
-function TestimonialsCarousel() {
+// Durasi tiap slide sebelum pindah otomatis (ms)
+const SLIDE_DURATION = 10000
+
+// Carousel testimoni: auto-slide, drag/swipe, dan tombol navigasi
+export default function TestimonialsCarousel() {
   const [currentSlide, setCurrentSlide] = useState(0)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(0) // progres ring 0-100
   const [isDragging, setIsDragging] = useState(false)
-  const [dragStart, setDragStart] = useState(0)
-  const [dragOffset, setDragOffset] = useState(0)
+  const [dragStart, setDragStart] = useState(0) // posisi X awal drag
+  const [dragOffset, setDragOffset] = useState(0) // jarak geser saat drag
   const intervalRef = useRef<NodeJS.Timeout | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
 
-  const SLIDE_DURATION = 10000 // 10 seconds
+  const total = TESTIMONIALS.length
 
-  const testimonials = [
-    {
-      name: "Brian Cahya",
-      role: "Software Engineer (Intern) @Elisabeth Hospital Purwokerto",
-      content:
-        "I’m impressed by Jehian’s skill in developing efficient software solutions. During his internship at St. Elisabeth Purwokerto General Hospital, he built a seamless Online Registration System. His clean code and timely delivery exceeded expectations. Jehian’s dedication and problem-solving skills make him a valuable asset to any team.",
-      image: "https://avatars.githubusercontent.com/u/148684209?v=4",
-    },
-    {
-      name: "Dzakwan Irfan",
-      role: "Software Engineer (Intern) @CV General Digital Solutions",
-      content:
-        "Jehian’s contribution to our 'Hiota' app at DTI Creative Clash 2025 was remarkable. His problem-solving skills and ability to meet deadlines with quality work made him an invaluable team member. His expertise in Angular and CSS3 significantly enhanced our project. I highly recommend Jehian for any software development role.",
-      image:
-        "https://framerusercontent.com/images/8SB77DXTMcncETjHhTfNi0zdbNg.png?scale-down-to=512",
-    },
-    {
-      name: "Hamas Izzuddin",
-      role: "Informatics Student @Soedirman University",
-      content:
-        "Jehian’s ability to design intuitive interfaces shone in our university’s ‘EcoTrack’ project. His thoughtful approach to user needs and timely execution made the app highly effective. His expertise in Angular and CSS3 significantly enhanced our project. I highly recommend Jehian for any UI/UX design role.",
-      image: "https://gacemaslagi.site/team/hamas.webp",
-    },
-    {
-      name: "Eka Bintang",
-      role: "Informatics Student @Soedirman University",
-      content:
-        "In the DTI CodeFest 2025, Jehian’s contributions to our ‘SafePath’ app were impressive. His technical expertise and collaborative spirit ensured a polished product delivered on time. His attention to detail and ability to deliver high-quality work on time were impressive. I highly recommend Jehian for any software development role.",
-      image: "https://gacemaslagi.site/team/eka.webp",
-    },
-  ]
+  // Index slide sebelumnya & berikutnya (berputar)
+  const prevIndex = (currentSlide - 1 + total) % total
+  const nextIndex = (currentSlide + 1) % total
 
-  // Auto-sliding effect
+  // Auto-slide: update progres tiap 50ms, pindah slide saat 100%
   useEffect(() => {
-    if (isDragging) return
+    if (isDragging) return // jeda saat sedang drag
 
     const startTime = Date.now()
 
@@ -58,7 +37,7 @@ function TestimonialsCarousel() {
 
       if (progressPercent >= 100) {
         setProgress(0)
-        setCurrentSlide((prev) => (prev + 1) % testimonials.length)
+        setCurrentSlide((prev) => (prev + 1) % total)
       } else {
         setProgress(progressPercent)
       }
@@ -71,9 +50,9 @@ function TestimonialsCarousel() {
         clearInterval(intervalRef.current)
       }
     }
-  }, [currentSlide, isDragging, testimonials.length])
+  }, [currentSlide, isDragging, total])
 
-  // Drag handlers
+  // Mulai drag (mouse/touch)
   const handleDragStart = (e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault()
     setIsDragging(true)
@@ -82,31 +61,30 @@ function TestimonialsCarousel() {
     setDragOffset(0)
   }
 
+  // Update offset selama drag
   const handleDragMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (!isDragging) return
     e.preventDefault()
 
     const clientX = "touches" in e ? e.touches[0].clientX : e.clientX
-    const offset = clientX - dragStart
-    setDragOffset(offset)
+    setDragOffset(clientX - dragStart)
   }
 
+  // Akhiri drag: pindah slide jika geser melewati ambang
   const handleDragEnd = () => {
     if (!isDragging) return
 
     setIsDragging(false)
 
-    const threshold = 50 // minimum drag distance
+    const threshold = 50 // jarak minimal geser (px)
 
     if (Math.abs(dragOffset) > threshold) {
       if (dragOffset > 0) {
-        // Swipe right - go to previous
-        setCurrentSlide(
-          (prev) => (prev - 1 + testimonials.length) % testimonials.length
-        )
+        // Geser kanan → slide sebelumnya
+        setCurrentSlide((prev) => (prev - 1 + total) % total)
       } else {
-        // Swipe left - go to next
-        setCurrentSlide((prev) => (prev + 1) % testimonials.length)
+        // Geser kiri → slide berikutnya
+        setCurrentSlide((prev) => (prev + 1) % total)
       }
     }
 
@@ -114,66 +92,23 @@ function TestimonialsCarousel() {
     setProgress(0)
   }
 
+  // Navigasi lewat tombol
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % testimonials.length)
+    setCurrentSlide((prev) => (prev + 1) % total)
     setProgress(0)
   }
 
   const prevSlide = () => {
-    setCurrentSlide(
-      (prev) => (prev - 1 + testimonials.length) % testimonials.length
-    )
+    setCurrentSlide((prev) => (prev - 1 + total) % total)
     setProgress(0)
   }
 
-  // Progress ring component
-  const ProgressRing = ({
-    size = 64,
-    strokeWidth = 3,
-  }: {
-    size?: number
-    strokeWidth?: number
-  }) => {
-    const radius = (size - strokeWidth) / 2
-    const circumference = radius * 2 * Math.PI
-    const strokeDasharray = circumference
-    const strokeDashoffset = circumference - (progress / 100) * circumference
-
-    return (
-      <svg
-        className="absolute inset-0 transform -rotate-90"
-        width={size}
-        height={size}
-      >
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          fill="transparent"
-          className="text-bg-700"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          fill="transparent"
-          strokeDasharray={strokeDasharray}
-          strokeDashoffset={strokeDashoffset}
-          className="text-highlight-primary transition-all duration-75 ease-linear"
-          strokeLinecap="round"
-        />
-      </svg>
-    )
-  }
+  const current = TESTIMONIALS[currentSlide]
 
   return (
     <div className="w-full lg:w-2/3 min-w-0">
       <div className="relative">
-        {/* Carousel container - side previews hidden on mobile */}
+        {/* Container carousel — ikut bergeser saat drag */}
         <div
           className="flex items-center select-none justify-center lg:justify-start"
           onMouseDown={handleDragStart}
@@ -184,6 +119,7 @@ function TestimonialsCarousel() {
           onTouchMove={handleDragMove}
           onTouchEnd={handleDragEnd}
           style={{
+            // Geser maksimal ±50px mengikuti drag
             transform: `translateX(${Math.max(
               -50,
               Math.min(50, dragOffset)
@@ -193,63 +129,10 @@ function TestimonialsCarousel() {
               : "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
           }}
         >
-          {/* Previous card preview - hidden on mobile */}
-          <div className="hidden lg:block rotate-180 !mr-5 w-5 overflow-hidden flex-shrink-0 relative">
-            {/* Left gradient fade */}
-            <div className="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-bg-900 via-bg-900/50 to-transparent z-10 pointer-events-none" />
-            <div className="!bg-bg-800 !border !border-bg-700 rounded-2xl !p-6 w-72 opacity-60 transition-opacity duration-300">
-              <div className="flex flex-col gap-3">
-                <div className="flex gap-3 items-center">
-                  <div className="size-12 bg-bg-700 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                    <Image
-                      src={
-                        testimonials[
-                          (currentSlide - 1 + testimonials.length) %
-                            testimonials.length
-                        ].image
-                      }
-                      alt={
-                        testimonials[
-                          (currentSlide - 1 + testimonials.length) %
-                            testimonials.length
-                        ].name
-                      }
-                      fill
-                      className="rounded-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="!font-clash-display !font-semibold text-text-primary !text-base !mb-1">
-                      {
-                        testimonials[
-                          (currentSlide - 1 + testimonials.length) %
-                            testimonials.length
-                        ].name
-                      }
-                    </h4>
-                    <p className="text-text-secondary text-xs font-satoshi">
-                      {
-                        testimonials[
-                          (currentSlide - 1 + testimonials.length) %
-                            testimonials.length
-                        ].role
-                      }
-                    </p>
-                  </div>
-                </div>
-                <p className="text-text-secondary text-sm leading-relaxed font-satoshi line-clamp-3">
-                  {
-                    testimonials[
-                      (currentSlide - 1 + testimonials.length) %
-                        testimonials.length
-                    ].content
-                  }
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Preview kartu sebelumnya (desktop saja) */}
+          <PreviewCard testimonial={TESTIMONIALS[prevIndex]} side="prev" />
 
-          {/* Current testimonial - main content */}
+          {/* Kartu testimoni aktif */}
           <div
             className="flex-1 w-full min-w-0 px-0 sm:px-2 lg:px-5 cursor-grab active:cursor-grabbing"
             ref={cardRef}
@@ -257,91 +140,52 @@ function TestimonialsCarousel() {
             <div className="!bg-bg-800 !border !border-bg-700 rounded-xl sm:rounded-2xl !p-4 sm:!p-6 md:!p-8 w-full max-w-3xl mx-auto shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="flex flex-col gap-3 sm:gap-4">
                 <div className="flex gap-3 sm:gap-4 items-center">
+                  {/* Avatar dengan ring progres auto-slide */}
                   <div className="size-16 bg-bg-700 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                    <ProgressRing size={64} strokeWidth={3} />
+                    <ProgressRing progress={progress} size={64} strokeWidth={3} />
                     <div className="size-12 rounded-full overflow-hidden relative z-10">
                       <Image
-                        src={testimonials[currentSlide].image}
-                        alt={testimonials[currentSlide].name}
+                        src={current.image}
+                        alt={current.name}
                         fill
                         className="object-cover"
                       />
                     </div>
                   </div>
+                  {/* Nama & peran */}
                   <div className="flex-1 min-w-0">
                     <h4 className="!font-clash-display !font-semibold text-text-primary !text-base sm:!text-lg md:!text-xl !mb-0.5 sm:!mb-1 truncate">
-                      {testimonials[currentSlide].name}
+                      {current.name}
                     </h4>
                     <p className="text-text-secondary text-xs sm:text-sm mb-0 sm:mb-4 font-satoshi line-clamp-2 sm:line-clamp-none">
-                      {testimonials[currentSlide].role}
+                      {current.role}
                     </p>
                   </div>
                 </div>
+                {/* Isi testimoni */}
                 <p className="text-text-secondary text-sm sm:text-base leading-relaxed font-satoshi">
-                  {testimonials[currentSlide].content}
+                  {current.content}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Next card preview - hidden on mobile */}
-          <div className="hidden lg:block w-5 !ml-5 overflow-hidden flex-shrink-0 relative">
-            {/* Right gradient fade */}
-            <div className="absolute inset-y-0 right-0 w-full bg-gradient-to-l from-bg-900 via-bg-900/50 to-transparent z-10 pointer-events-none" />
-            <div className="!bg-bg-800 !border !border-bg-700 rounded-2xl !p-6 w-72 -ml-64 opacity-60 transition-opacity duration-300">
-              <div className="flex flex-col gap-3">
-                <div className="flex gap-3 items-center">
-                  <div className="size-12 bg-bg-700 rounded-full flex items-center justify-center flex-shrink-0 relative overflow-hidden">
-                    <Image
-                      src={
-                        testimonials[(currentSlide + 1) % testimonials.length]
-                          .image
-                      }
-                      alt={
-                        testimonials[(currentSlide + 1) % testimonials.length]
-                          .name
-                      }
-                      fill
-                      className="rounded-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="!font-clash-display !font-semibold text-text-primary !text-base !mb-1">
-                      {
-                        testimonials[(currentSlide + 1) % testimonials.length]
-                          .name
-                      }
-                    </h4>
-                    <p className="text-text-secondary text-xs font-satoshi">
-                      {
-                        testimonials[(currentSlide + 1) % testimonials.length]
-                          .role
-                      }
-                    </p>
-                  </div>
-                </div>
-                <p className="text-text-secondary text-sm leading-relaxed font-satoshi line-clamp-3">
-                  {
-                    testimonials[(currentSlide + 1) % testimonials.length]
-                      .content
-                  }
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Preview kartu berikutnya (desktop saja) */}
+          <PreviewCard testimonial={TESTIMONIALS[nextIndex]} side="next" />
         </div>
 
+        {/* Baris bawah: link LinkedIn + tombol prev/next */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0 !mt-6 sm:!mt-10 lg:!mt-20">
           <a
             href="https://www.linkedin.com/in/jehian/details/recommendations/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 pb-2 relative overflow-hidden group w-fit"
-            style={{ 
-              borderBottom: '2px solid var(--border-bg-700)',
+            style={{
+              borderBottom: "2px solid var(--border-bg-700)",
             }}
           >
-            {/* Animated border effect */}
+            {/* Garis bawah animasi saat hover */}
             <div className="absolute bottom-0 left-0 h-0.5 w-full bg-highlight-primary transform scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"></div>
 
             <span className="text-xs sm:text-sm text-text-primary font-medium font-satoshi">
@@ -364,6 +208,7 @@ function TestimonialsCarousel() {
               <path d="M7 17 17 7"></path>
             </svg>
           </a>
+          {/* Navigasi manual + indikator posisi */}
           <div className="flex justify-center sm:justify-end items-center gap-2 sm:gap-4">
             <button
               onClick={prevSlide}
@@ -388,7 +233,7 @@ function TestimonialsCarousel() {
               </svg>
             </button>
             <span className="text-text-secondary self-center text-xs sm:text-sm">
-              {currentSlide + 1} / {testimonials.length}
+              {currentSlide + 1} / {total}
             </span>
             <button
               onClick={nextSlide}
@@ -418,5 +263,3 @@ function TestimonialsCarousel() {
     </div>
   )
 }
-
-export default TestimonialsCarousel

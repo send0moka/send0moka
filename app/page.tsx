@@ -5,6 +5,7 @@ import ProjectsSection from "@/components/projects-section"
 import ExpertiseSection from "@/components/expertise-section"
 import TestimonialsSection from "@/components/testimonials-section"
 
+// Halaman home: susunan section dari atas ke bawah
 export default function Home() {
   return (
     <>

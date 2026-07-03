@@ -1,3 +1,4 @@
+// Komponen Card (shadcn/ui): Card, Header, Title, Description, Content, Footer
 import * as React from "react"
 
 import { cn } from "@/lib/utils"

@@ -1,37 +1,38 @@
 import { NextResponse } from "next/server"
 import { getGitHubAvatarUrl } from "@/lib/github-config"
 
-// Function to create rounded favicon using Canvas API
+// Buat favicon bulat memakai Canvas API (server-side)
 async function createRoundedFavicon(
   imageBuffer: ArrayBuffer,
   size: number = 32
 ): Promise<Buffer> {
-  // Import canvas only when needed (server-side)
+  // Import canvas hanya saat dibutuhkan
   const { createCanvas, loadImage } = await import("canvas")
 
   const canvas = createCanvas(size, size)
   const ctx = canvas.getContext("2d")
 
-  // Create circular clipping path with slight padding for better visibility
+  // Clipping path lingkaran dengan sedikit padding agar lebih jelas
   const radius = size / 2 - 1
   ctx.beginPath()
   ctx.arc(size / 2, size / 2, radius, 0, Math.PI * 2)
   ctx.clip()
 
-  // Load and draw the image
+  // Gambar avatar ke dalam lingkaran
   const img = await loadImage(Buffer.from(imageBuffer))
   ctx.drawImage(img, 0, 0, size, size)
 
   return canvas.toBuffer("image/png")
 }
 
+// GET /api/favicon — favicon bulat 32px dari avatar GitHub
 export async function GET() {
   try {
-    const size = 32 // Standard favicon size
+    const size = 32 // ukuran standar favicon
 
-    // Fetch the avatar from GitHub
+    // Ambil avatar dari GitHub (cache 1 jam)
     const response = await fetch(getGitHubAvatarUrl(size), {
-      next: { revalidate: 3600 }, // Cache for 1 hour
+      next: { revalidate: 3600 },
     })
 
     if (!response.ok) {
@@ -40,10 +41,11 @@ export async function GET() {
 
     const imageBuffer = await response.arrayBuffer()
 
-    // Create rounded version for favicon
+    // Bulatkan untuk favicon
     const roundedBuffer = await createRoundedFavicon(imageBuffer, size)
 
-    return new NextResponse(roundedBuffer, {
+    // Uint8Array agar cocok dengan tipe BodyInit (Next 16 + @types/node 22)
+    return new NextResponse(new Uint8Array(roundedBuffer), {
       headers: {
         "Content-Type": "image/png",
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",

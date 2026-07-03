@@ -1,26 +1,21 @@
 "use client"
 
 import Link from "next/link"
-import { Linkedin, Github, Instagram, Mail, Twitter } from "lucide-react"
 import AnimateOnScroll from "./animate-on-scroll"
+import { FOOTER_SOCIAL_LINKS } from "@/lib/data/social-links"
 
-function Footer() {
-  const socialLinks = [
-    { href: "https://www.linkedin.com/in/jehianth", label: "LinkedIn", icon: Linkedin },
-    { href: "https://github.com/send0moka", label: "GitHub", icon: Github },
-    { href: "https://www.instagram.com/jehianth", label: "Instagram", icon: Instagram },
-    { href: "mailto:jehianathayata@gmail.com", label: "Gmail", icon: Mail },
-    { href: "https://twitter.com/sendomoka", label: "Twitter", icon: Twitter },
-  ]
-
+// Footer: copyright + ikon sosial media
+export default function Footer() {
   return (
     <AnimateOnScroll delay={0} duration={0.6}>
       <footer className="max-screen w-full flex flex-col sm:flex-row justify-between items-center gap-4 !py-10 !mb-24 px-4 sm:px-6">
+        {/* Tahun otomatis mengikuti tahun berjalan */}
         <p className="text-text-secondary text-sm font-satoshi text-center sm:text-left">
           © {new Date().getFullYear()} Jehian. All rights reserved.
         </p>
+        {/* Ikon sosial media */}
         <div className="flex !space-x-6">
-          {socialLinks.map((social) => {
+          {FOOTER_SOCIAL_LINKS.map((social) => {
             const IconComponent = social.icon
             return (
               <Link
@@ -40,5 +35,3 @@ function Footer() {
     </AnimateOnScroll>
   )
 }
-
-export default Footer
