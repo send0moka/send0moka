@@ -4,6 +4,13 @@ import type { Project } from "@/types"
 export const ALL_PROJECTS: Project[] = [
   // Project 2026
   {
+    title: "Mortgage London",
+    category: "Development",
+    year: "2026",
+    image: "/projects/mortgage.svg",
+    href: "/projects/mortgage-london",
+  },
+  {
     title: "Morphus",
     category: "Development",
     year: "2026",

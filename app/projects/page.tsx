@@ -1,44 +1,38 @@
 "use client"
 
-import { useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Sparkle } from "lucide-react"
 import AnimateOnScroll from "@/components/animate-on-scroll"
 import ProjectCard from "@/components/project-card"
 import { ALL_PROJECTS, PROJECT_TABS, filterProjects } from "@/lib/data/projects"
-import { useIsMobile } from "@/lib/hooks/use-is-mobile"
 
 // Halaman semua project dengan filter tab All/Development/Design
 export default function Projects() {
   const [activeTab, setActiveTab] = useState("All")
-  const isMobile = useIsMobile()
+  // Posisi & lebar slider latar (px), diukur dari tombol aktif
+  const [slider, setSlider] = useState({ left: 4, width: 0 })
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  // Posisi & lebar slider latar tab (beda antara mobile & desktop)
-  const getSliderPosition = (tab: string) => {
-    if (isMobile) {
-      // Mobile: 3 tab sama lebar
-      switch (tab) {
-        case "All":
-          return { left: "0%", width: "33.33%" }
-        case "Development":
-          return { left: "33.33%", width: "33.33%" }
-        case "Design":
-          return { left: "66.66%", width: "33.33%" }
-        default:
-          return { left: "0%", width: "33.33%" }
-      }
+  // Jumlah project per tab (untuk angka di samping label)
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(
+        PROJECT_TABS.map((tab) => [tab, filterProjects(ALL_PROJECTS, tab).length])
+      ),
+    []
+  )
+
+  // Ukur posisi tombol aktif agar slider selalu pas (ikut lebar konten & resize)
+  useLayoutEffect(() => {
+    const update = () => {
+      const index = PROJECT_TABS.indexOf(activeTab as (typeof PROJECT_TABS)[number])
+      const btn = buttonRefs.current[index]
+      if (btn) setSlider({ left: btn.offsetLeft, width: btn.offsetWidth })
     }
-    // Desktop: lebar mengikuti panjang teks tab
-    switch (tab) {
-      case "All":
-        return { left: "0%", width: "22%" }
-      case "Development":
-        return { left: "22%", width: "45%" }
-      case "Design":
-        return { left: "69.5%", width: "30%" }
-      default:
-        return { left: "0%", width: "22%" }
-    }
-  }
+    update()
+    window.addEventListener("resize", update)
+    return () => window.removeEventListener("resize", update)
+  }, [activeTab])
 
   // Project sesuai tab aktif
   const filteredProjects = filterProjects(ALL_PROJECTS, activeTab)
@@ -67,25 +61,30 @@ export default function Projects() {
         {/* Tab filter dengan slider latar bergeser */}
         <aside className="flex justify-center sm:justify-end">
           <div className="relative flex bg-transparent rounded-full border border-bg-700 p-1 w-full sm:w-auto">
-            {/* Slider latar mengikuti tab aktif */}
+            {/* Slider latar mengikuti tombol aktif (diukur per piksel) */}
             <div
-              className="absolute top-0 bg-bg-700 rounded-full transition-all duration-300 ease-in-out"
+              className="absolute bg-bg-700 rounded-full transition-all duration-300 ease-in-out"
               style={{
-                left: getSliderPosition(activeTab).left,
-                width: getSliderPosition(activeTab).width,
+                left: slider.left,
+                width: slider.width,
                 height: "calc(100% - 8px)",
                 top: "4px",
               }}
             />
 
-            {/* Tombol tab */}
-            {PROJECT_TABS.map((tab) => (
+            {/* Tombol tab + jumlah project */}
+            {PROJECT_TABS.map((tab, index) => (
               <button
                 key={tab}
+                ref={(el) => {
+                  buttonRefs.current[index] = el
+                }}
                 onClick={() => setActiveTab(tab)}
                 className="relative z-10 text-text-primary !px-4 sm:!px-6 !py-2 rounded-full cursor-pointer transition-colors duration-300 text-sm sm:text-base flex-1 sm:flex-initial"
               >
-                {tab}
+                {/* Label + jumlah project per kategori */}
+                {tab}{" "}
+                <span className="text-text-secondary">({counts[tab]})</span>
               </button>
             ))}
           </div>
