@@ -54,14 +54,14 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     name: "Reni Setiyani",
-    role: "Assistant Analyst @Bank Indonesia Purwokerto",
+    role: "Assistant Analyst @KPw Bank Indonesia Purwokerto",
     content:
       "During his internship at KPwBI Purwokerto, Jehian built PITUTUR-Wicara, an AI chatbot that answers public information questions, complete with an admin dashboard for managing its knowledge base and a proper GitHub repository setup. He picked up requests quickly, communicated clearly, and was always ready to help with whatever task came up, from documentation to fieldwork.",
     image: "/testimonials/reni.webp",
   },
   {
     name: "Rizkyajeng Pradnya Devi",
-    role: "Assistant Manager @Bank Indonesia Purwokerto",
+    role: "Assistant Manager @KPw Bank Indonesia Purwokerto",
     content:
       "Jehian stood out among our internship batch for his initiative in building a working AI chatbot for public services, something well beyond the usual intern tasks. He was responsive, easy to coordinate with, and consistently delivered updates on time, whether it was technical work or supporting day-to-day administrative activities at the office.",
     image: "/testimonials/rizkyajeng.webp",

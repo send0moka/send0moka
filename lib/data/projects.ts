@@ -2,7 +2,57 @@ import type { Project } from "@/types"
 
 // Daftar lengkap project, urut dari terbaru
 export const ALL_PROJECTS: Project[] = [
+  // Project 2026
+  {
+    title: "Morphus",
+    category: "Development",
+    year: "2026",
+    image: "/projects/morphus.svg",
+    href: "/projects/morphus",
+  },
+  {
+    title: "Kohai",
+    category: "Development",
+    year: "2026",
+    image: "/projects/kohai.svg",
+    href: "/projects/kohai",
+  },
+  {
+    title: "Ezy GPS",
+    category: "Development",
+    year: "2026",
+    image: "/projects/ezygps.svg",
+    href: "/projects/ezy-gps",
+  },
+  {
+    title: "GIC",
+    category: "Development",
+    year: "2026",
+    image: "/projects/gic.svg",
+    href: "/projects/gic",
+  },
   // Project 2025
+  {
+    title: "Pitutur Wicara",
+    category: "Development",
+    year: "2025",
+    image: "/projects/pitutur.svg",
+    href: "/projects/pitutur-wicara",
+  },
+  {
+    title: "Sikolbia",
+    category: "Development",
+    year: "2025",
+    image: "/projects/sikolbia.svg",
+    href: "/projects/sikolbia",
+  },
+  {
+    title: "Chrometry",
+    category: "Development",
+    year: "2025",
+    image: "/projects/chrometry.svg",
+    href: "/projects/chrometry",
+  },
   {
     title: "Hiota",
     category: "Design",

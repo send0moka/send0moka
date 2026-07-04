@@ -1,11 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import AnimateOnScroll from "../animate-on-scroll"
 import CircularText from "../ui/circular-text"
 import HoverButton from "../ui/hover-button"
 import SkillsMarquee from "../skills-marquee"
+import ProfileSlideshow from "./profile-slideshow"
 
 // Hero halaman About: foto profil, judul, tombol CV, marquee skill
 export default function HeroSection() {
@@ -15,16 +15,11 @@ export default function HeroSection() {
         <aside className="container max-screen flex flex-col lg:flex-row gap-8 sm:gap-10 lg:gap-15 items-center px-4 sm:px-6">
           {/* Foto profil + badge circular "LETS TALK" (link ke cal.com) */}
           <figure className="w-full max-w-[240px] md:max-w-sm flex flex-col items-center lg:items-end">
-            <Image
-              src="/about/me.png"
-              alt="Jehianth's profile picture"
-              width={3024}
-              height={4032}
-              className="rounded-b-full w-full h-auto"
-              priority
-            />
+            {/* Foto profil berganti-ganti dengan crossfade */}
+            <ProfileSlideshow />
+            {/* z-10 agar selalu di atas foto slideshow (foto pakai z-index 0-2) */}
             <Link
-              className="circular-text-wrapper relative rounded-full bg-[var(--bg-800)] !p-3 sm:!p-4 bottom-18 sm:bottom-32 lg:bottom-40"
+              className="circular-text-wrapper relative z-10 rounded-full bg-[var(--bg-800)] !p-3 sm:!p-4 bottom-18 sm:bottom-32 lg:bottom-40"
               href="https://cal.com/jehian/discuss"
             >
               <CircularText />
