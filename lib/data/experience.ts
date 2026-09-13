@@ -4,6 +4,13 @@ import type { Experience, SubExperience } from "@/types"
 // Logo tersimpan di /public/experience/
 export const TOP_EXPERIENCES: Experience[] = [
   {
+    logo: "/experience/denso.webp",
+    title: "Digital Transformation Intern",
+    company: "PT Denso Indonesia",
+    period: "Aug 2026 — Feb 2027",
+    alt: "PT Denso Indonesia",
+  },
+  {
     logo: "/experience/callour.webp",
     title: "Web Developer",
     company: "Callour Studio",
