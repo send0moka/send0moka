@@ -4,8 +4,11 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import ThemeToggle from "./theme-toggle"
+import { Phone } from "lucide-react"
 import { NAV_ITEMS } from "@/lib/data/navigation"
+
+// Link jadwal call (Cal.com)
+const CALL_URL = "https://cal.com/jehian/discuss"
 
 interface NavItemProps {
   href: string
@@ -175,10 +178,17 @@ export default function Header() {
           ))}
         </ul>
 
-        {/* Toggle tema */}
-        <div className="flex items-center justify-center gap-4">
-          <ThemeToggle />
-        </div>
+        {/* Tombol call: buka jadwal diskusi di Cal.com */}
+        <a
+          href={CALL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Book a call"
+          title="Book a call"
+          className="pointer-events-auto group flex h-9 w-9 items-center justify-center !rounded-full !bg-transparent transition-all duration-300 hover:scale-105 hover:!bg-neutral-800"
+        >
+          <Phone className="size-[18px] text-white transition-all duration-300 group-hover:-rotate-12 group-hover:text-highlight-primary" />
+        </a>
       </nav>
     </header>
   )

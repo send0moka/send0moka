@@ -93,13 +93,8 @@ export default function RootLayout({
     >
       <head>
         <meta name="theme-color" content="#0a0a0a" />
-        <meta name="color-scheme" content="dark light" />
-        {/* Terapkan tema sebelum render untuk mencegah flash warna */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.theme==='light'||(!('theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.className=document.documentElement.className.replace('dark','light')}else{document.documentElement.className=document.documentElement.className.replace('light','dark')}}catch(_){}`,
-          }}
-        />
+        {/* Situs selalu dark (toggle tema diganti tombol call di navbar) */}
+        <meta name="color-scheme" content="dark" />
       </head>
       <body className="relative flex min-h-dvh flex-col bg-bg-900 text-text-primary">
         <DynamicFavicon />
