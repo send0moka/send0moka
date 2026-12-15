@@ -127,8 +127,9 @@ export default function Header() {
     } else {
       return {
         maxWidth: "600px",
-        className: "rounded-full backdrop-blur-lg !border !border-bg-700",
-        backgroundColor: "var(--bg-900)", // variabel CSS, ikut dark/light
+        className: "rounded-full backdrop-blur-xl backdrop-saturate-150 !border !border-bg-700",
+        // Kaca buram: warna latar tema (dark/light) dengan transparansi
+        backgroundColor: "rgba(var(--bg-900-rgb), 0.35)",
       }
     }
   }

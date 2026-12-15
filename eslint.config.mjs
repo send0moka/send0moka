@@ -16,6 +16,17 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
     },
   },
+  {
+    // Portfolio 3D (port dari Vite + React Three Fiber): kode three.js memang
+    // memutasi objek scene/ref di dalam useFrame/effect, dan tipe GLTF-nya longgar
+    files: ["components/portfolio-3d/**"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/refs": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
   // Folder hasil build tidak perlu di-lint
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ])
