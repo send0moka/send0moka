@@ -177,7 +177,7 @@ export default function TestimonialsCarousel() {
         {/* Baris bawah: link LinkedIn + tombol prev/next */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0 !mt-6 sm:!mt-10 lg:!mt-20">
           <a
-            href="https://www.linkedin.com/in/jehian/details/recommendations/"
+            href="https://www.linkedin.com/in/jehianth/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 pb-2 relative overflow-hidden group w-fit"
