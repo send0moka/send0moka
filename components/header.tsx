@@ -6,9 +6,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Phone } from "lucide-react"
 import { NAV_ITEMS } from "@/lib/data/navigation"
-
-// Link jadwal call (Cal.com)
-const CALL_URL = "https://cal.com/jehian/discuss"
+import { CALL_URL } from "@/lib/data/contact"
 
 interface NavItemProps {
   href: string
