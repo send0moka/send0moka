@@ -1,9 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import AnimateOnScroll from "./animate-on-scroll"
 import HoverButton from "./ui/hover-button"
 import { useThemeDetection } from "@/lib/hooks/use-theme-detection"
+import { CALL_URL } from "@/lib/data/contact"
 
 // Section CTA "Let's create your next big idea" (tampil di semua halaman)
 export default function CTASection() {
@@ -41,13 +41,14 @@ export default function CTASection() {
 
   const button = (
     <div className="!pt-8">
-      <Link href="/contact">
+      {/* Buka jadwal call di Cal.com (tab baru) */}
+      <a href={CALL_URL} target="_blank" rel="noopener noreferrer">
         <HoverButton
           text="Contact Me"
           hoverText="Let's Talk"
           className={buttonStyles}
         />
-      </Link>
+      </a>
     </div>
   )
 
