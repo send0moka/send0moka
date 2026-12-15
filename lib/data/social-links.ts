@@ -1,4 +1,5 @@
-import { Github, Instagram, Linkedin, Mail, Twitter } from "lucide-react"
+import { Github, Instagram, Linkedin, Mail } from "lucide-react"
+import { ThreadsIcon } from "@/components/icons/threads-icon"
 import type { FooterSocialLink, SocialLink } from "@/types"
 
 // Link sosial di hero home (teks + panah)
@@ -15,5 +16,5 @@ export const FOOTER_SOCIAL_LINKS: FooterSocialLink[] = [
   { href: "https://github.com/send0moka", label: "GitHub", icon: Github },
   { href: "https://www.instagram.com/jehianth", label: "Instagram", icon: Instagram },
   { href: "mailto:jehianathayata@gmail.com", label: "Gmail", icon: Mail },
-  { href: "https://twitter.com/sendomoka", label: "Twitter", icon: Twitter },
+  { href: "https://www.threads.com/@jehianth", label: "Threads", icon: ThreadsIcon },
 ]

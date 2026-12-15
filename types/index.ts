@@ -1,4 +1,5 @@
 // Kumpulan tipe data bersama untuk seluruh aplikasi
+import type { ComponentType } from "react"
 import type { LucideIcon } from "lucide-react"
 
 // Tema aplikasi
@@ -51,7 +52,8 @@ export interface SocialLink {
 export interface FooterSocialLink {
   href: string
   label: string
-  icon: LucideIcon
+  // Ikon Lucide atau ikon SVG sendiri (mis. Threads) yang menerima prop size
+  icon: LucideIcon | ComponentType<{ size?: number | string }>
 }
 
 // Item pengalaman kerja
