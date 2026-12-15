@@ -1684,3 +1684,21 @@
     var(--bg-900, #0b0b0d) 100%
   );
 }
+/* Resume dots use send0moka's accent green, like the active dot in the navbar */
+.p3d .tl-dot {
+  background: var(--highlight-primary, #b5ff6d);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--highlight-primary, #b5ff6d) 18%, transparent);
+}
+/* Resume items use send0moka's fonts: Clash Display for headings, Satoshi for text */
+.p3d .tl-place {
+  font-family: var(--font-clash), 'Clash Display', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.p3d .tl-period,
+.p3d .tl-role,
+.p3d .tl-points li,
+.p3d .tl-group-head,
+.p3d .tl-group-sub {
+  font-family: var(--font-satoshi), 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+}
