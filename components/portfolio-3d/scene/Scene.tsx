@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postproc
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
+import { useStore } from '../store'
 
 useGLTF.preload('/p3d/models/me.glb')
 
@@ -125,7 +126,6 @@ function Man2({
   // mobilePullback：移动端相机沿「焦点→相机」方向拉远的倍率（1 = 不变，1.2 = 远 20%）
   // mobileTimelineShift：移动端「时间轴阶段」相机水平位移，单位=视距占比（正=左移，负=右移，0=关）
   const cam = {
-    damping: 0.1,
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
@@ -293,8 +293,15 @@ function Man2({
   const paraEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'))
   const paraQuat = useRef(new THREE.Quaternion())
 
+  // Tell the page once the model has really been drawn (2 frames), so the poster can fade out
+  const setReady = useStore((st) => st.setReady)
+  const drawn = useRef(0)
+
   useFrame((_, dt) => {
-    const a = 1 - Math.pow(cam.damping, dt)
+    if (drawn.current < 3 && ++drawn.current === 3) {
+      setReady()
+      document.documentElement.dataset.p3dReady = '1'
+    }
 
     // 1) 由履历锚点（文档坐标）算连续索引 s：
     //    顶部 s≈-1，sysu 居中 s=0，hotsar=1 … zooop=4
@@ -359,10 +366,11 @@ function Man2({
         }
       }
     }
-    // 缓动程度随目标帧过渡：≤RESUME_FRAMES 正常平滑；入场段渐关；入场后 a=1（直接跟手、无 smooth）
+    // The camera follows the scroll position directly (no extra easing), so the scene
+    // moves in the same frame as the page text. Lenis already smooths the scroll itself;
+    // the old easing on top of it made the camera trail the text by about a second.
     const smoothOff = THREE.MathUtils.smoothstep(frameTarget, RESUME_FRAMES, RESUME_FRAMES + WORKS_ENTRANCE)
-    const aEff = THREE.MathUtils.lerp(a, 1, smoothOff)
-    frameSmooth.current += (frameTarget - frameSmooth.current) * aEff
+    frameSmooth.current = frameTarget
     const frame = frameSmooth.current
     // 所有 clip 共享时间轴：time = frame/FPS，各自钳到自身时长
     // （较短的 clip 播完后保持末帧，相机 clip CameraAction 走满 totalFrames）

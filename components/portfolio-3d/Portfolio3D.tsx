@@ -12,14 +12,15 @@
 // - The 3D canvas stops rendering while the hero is off screen.
 // - The works gallery from the standalone app is not used here (ui/Works.tsx and
 //   data/works* are kept for reference only).
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import * as THREE from 'three'
 import Scene from './scene/Scene'
 import NoiseOverlay from './ui/NoiseOverlay'
 import Resume from './ui/Resume'
-import LoadingScreen from './ui/LoadingScreen'
+import Poster from './ui/Poster'
 import { useStore } from './store'
 import './styles.css'
 
@@ -35,6 +36,17 @@ function Backdrop() {
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   )
+}
+
+// If the model or the lighting map fails to load, keep the poster instead of breaking the page
+class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
 }
 
 type Lang = 'en' | 'zh'
@@ -125,6 +137,11 @@ export default function Portfolio3D() {
     return () => io.disconnect()
   }, [])
 
+  // Poster (still of the first frame) stays on top of the canvas until the scene has drawn
+  const ready = useStore((s) => s.ready)
+  // Render resolution: start sharp, drop to 1x on devices that cannot keep the frame rate
+  const [dpr, setDpr] = useState(1.5)
+
   const { scrollY } = useScroll()
   // 滚动渐暗：离开首屏后压暗 3D 场景，保证履历文字可读
   const scrimOpacity = useTransform(scrollY, [0, 520], [0, 0.6])
@@ -150,19 +167,23 @@ export default function Portfolio3D() {
       <div className="p3d-track p3d-track-back" aria-hidden="true">
       <div className="p3d-stage">
         <div className="scene-bg">
+          <SceneErrorBoundary>
           <Canvas
             shadows={{ type: THREE.PCFShadowMap }}
-            dpr={[1, 1.5]}
+            dpr={[1, dpr]}
             frameloop={inView ? 'always' : 'never'}
             camera={{ position: [0, 5, 19], fov: 39, near: 0.1, far: 500 }}
             gl={{ antialias: false, stencil: false, depth: true, toneMapping: THREE.ACESFilmicToneMapping }}
           >
             <color attach="background" args={['#0a0e16']} />
+            <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} />
             <Suspense fallback={null}>
               <Backdrop />
               <Scene />
             </Suspense>
           </Canvas>
+          </SceneErrorBoundary>
+          <Poster hidden={ready} />
         </div>
 
         {/* 滚动渐暗蒙层 */}
@@ -177,13 +198,6 @@ export default function Portfolio3D() {
 
         {/* Fades the bottom of the scene into the page background before About */}
         <motion.div className="exit-fade" style={{ opacity: exitFadeOpacity }} />
-      </div>
-      </div>
-
-      {/* Front stage: the loader (above the text) */}
-      <div className="p3d-track p3d-track-front">
-      <div className="p3d-stage">
-        <LoadingScreen />
       </div>
       </div>
 
