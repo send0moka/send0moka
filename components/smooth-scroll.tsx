@@ -13,7 +13,7 @@ export default function SmoothScroll({ children }: SmoothScrollProps) {
     <ReactLenis
       root
       options={{
-        lerp: 0.16, // tingkat kehalusan interpolasi (lebih besar = lebih cepat mengikuti scroll)
+        lerp: 0.1, // tingkat kehalusan interpolasi
         duration: 1.2,
         orientation: "vertical",
         gestureOrientation: "vertical",

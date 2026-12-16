@@ -126,6 +126,7 @@ function Man2({
   // mobilePullback：移动端相机沿「焦点→相机」方向拉远的倍率（1 = 不变，1.2 = 远 20%）
   // mobileTimelineShift：移动端「时间轴阶段」相机水平位移，单位=视距占比（正=左移，负=右移，0=关）
   const cam = {
+    damping: 0.1,
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
@@ -298,6 +299,7 @@ function Man2({
   const drawn = useRef(0)
 
   useFrame((_, dt) => {
+    const a = 1 - Math.pow(cam.damping, dt)
     if (drawn.current < 3 && ++drawn.current === 3) {
       setReady()
       document.documentElement.dataset.p3dReady = '1'
@@ -366,11 +368,11 @@ function Man2({
         }
       }
     }
-    // The camera follows the scroll position directly (no extra easing), so the scene
-    // moves in the same frame as the page text. Lenis already smooths the scroll itself;
-    // the old easing on top of it made the camera trail the text by about a second.
+    // 缓动程度随目标帧过渡：≤RESUME_FRAMES 正常平滑；入场段渐关；入场后 a=1（直接跟手、无 smooth）
+    // (Jehian prefers this smooth camera ease over following the scroll directly.)
     const smoothOff = THREE.MathUtils.smoothstep(frameTarget, RESUME_FRAMES, RESUME_FRAMES + WORKS_ENTRANCE)
-    frameSmooth.current = frameTarget
+    const aEff = THREE.MathUtils.lerp(a, 1, smoothOff)
+    frameSmooth.current += (frameTarget - frameSmooth.current) * aEff
     const frame = frameSmooth.current
     // 所有 clip 共享时间轴：time = frame/FPS，各自钳到自身时长
     // （较短的 clip 播完后保持末帧，相机 clip CameraAction 走满 totalFrames）
