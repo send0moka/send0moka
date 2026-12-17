@@ -16,8 +16,8 @@ const RESUME_FRAMES = M * FRAMES_PER_NODE // 履历区帧数：每节点 FRAMES_
 const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆盖）占的帧数
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
 
-// Stops where the camera slides sideways so one sticker sits in the horizontal centre of the
-// screen (Jehian: BI logo centred when its résumé entry is highlighted). Other stops keep the
+// Stops where the camera slides sideways so one sticker sits centred in the free space left of
+// the résumé column (Jehian: BI logo centred when its résumé entry is highlighted). Other stops keep the
 // glb framing. node = index in FOCUS_POINTS, sticker = mesh name in me.glb.
 const CENTER_ON = [{ node: 2, sticker: 'sticker5' }] // focus-3 = Bank Indonesia
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
@@ -291,6 +291,8 @@ function Man2({
   const anchorEls = useRef<any>(null)
   // 作品区画廊 DOM 元素（决定作品入场 / 横移阶段的帧）
   const galleryEl = useRef<any>(null)
+  // Résumé column (its left edge bounds the free space where a centred sticker goes)
+  const timelineEl = useRef<any>(null)
 
   // 复用对象，避免每帧分配
   const frameSmooth = useRef(0)
@@ -478,9 +480,16 @@ function Man2({
         }
       }
       // Slide the camera along its own x axis so the sticker of the current stop lands in the
-      // horizontal centre. Weight peaks at the stop and fades out by the neighbouring stops, so
-      // scrolling in and out stays continuous.
+      // middle of the free space left of the résumé column (whole screen on phones, where the
+      // text sits over the scene). Weight peaks at the stop and fades out by the neighbouring
+      // stops, so scrolling in and out stays continuous.
       if (centers.length) {
+        if (!timelineEl.current) timelineEl.current = document.querySelector('.p3d .timeline')
+        const vw = window.innerWidth
+        const colLeft = timelineEl.current ? timelineEl.current.getBoundingClientRect().left : vw
+        // target screen x as NDC (-1 left … 1 right): centre of [0, colLeft], or the screen centre
+        const targetNdc = !isMobile.current && colLeft > vw * 0.3 ? colLeft / vw - 1 : 0
+        const halfW = Math.tan(THREE.MathUtils.degToRad(glbCam.fov) / 2) * (vw / window.innerHeight)
         let moved = false
         for (const c of centers) {
           const w = (1 - THREE.MathUtils.smoothstep(Math.abs(s - c.node), 0, 1)) * (1 - smoothOff)
@@ -489,7 +498,9 @@ function Man2({
           moved = true
           c.mesh.localToWorld(tmpVec.current.copy(c.local))
           camera.worldToLocal(tmpVec.current)
-          camera.translateX(tmpVec.current.x * w)
+          // camera-space x that would put the sticker on the target, at the sticker's depth
+          const want = targetNdc * -tmpVec.current.z * halfW
+          camera.translateX((tmpVec.current.x - want) * w)
           camera.updateMatrixWorld()
         }
       }
