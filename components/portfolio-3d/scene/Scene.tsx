@@ -15,6 +15,11 @@ const M = POINTS.length // 时间轴节点数（= 履历条数），从名单推
 const RESUME_FRAMES = M * FRAMES_PER_NODE // 履历区帧数：每节点 FRAMES_PER_NODE 帧（节点 k → 第 k·50 帧）
 const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆盖）占的帧数
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
+
+// Stops where the camera slides sideways so one sticker sits in the horizontal centre of the
+// screen (Jehian: BI logo centred when its résumé entry is highlighted). Other stops keep the
+// glb framing. node = index in FOCUS_POINTS, sticker = mesh name in me.glb.
+const CENTER_ON = [{ node: 2, sticker: 'sticker5' }] // focus-3 = Bank Indonesia
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
 
 // 上下渐变背景球（包裹相机），两端颜色可调
@@ -150,7 +155,7 @@ function Man2({
   const { scene, animations } = useGLTF('/p3d/models/me.glb')
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
-  const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
+  const { model, eyes, points, startPoint, glbCam, focusNode, dof, centers } = useMemo(() => {
     const clone = scene.clone(true)
     const eyes: any[] = []
     const pmap: Record<string, any> = {}
@@ -193,6 +198,15 @@ function Man2({
       eyes.forEach((e) => (e.sx = 0))
     }
     const pts = POINTS.map((n) => pmap[n] || null)
+    // Sticker centres (local bounding-box centre) for the stops listed in centerOn
+    const centers = CENTER_ON
+      .map(({ node, sticker }) => {
+        const mesh: any = clone.getObjectByName(sticker)
+        if (!mesh?.geometry) return null
+        mesh.geometry.computeBoundingBox()
+        return { node, mesh, local: mesh.geometry.boundingBox.getCenter(new THREE.Vector3()) }
+      })
+      .filter(Boolean) as { node: number; mesh: any; local: THREE.Vector3 }[]
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
     // 首页锚点：focus-start / focus-0；都没有则回退首个时间轴节点。
@@ -210,6 +224,7 @@ function Man2({
       startPoint: start,
       glbCam,
       focusNode: works,
+      centers,
       dof: {
         has: hasDofParams,
         bokeh: pts.map(effBokeh),
@@ -460,6 +475,22 @@ function Man2({
           // translateX 沿局部 +X（屏幕右）；取负 → 相机左移
           const dist = camera.position.distanceTo(focusRef.current)
           camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
+        }
+      }
+      // Slide the camera along its own x axis so the sticker of the current stop lands in the
+      // horizontal centre. Weight peaks at the stop and fades out by the neighbouring stops, so
+      // scrolling in and out stays continuous.
+      if (centers.length) {
+        let moved = false
+        for (const c of centers) {
+          const w = (1 - THREE.MathUtils.smoothstep(Math.abs(s - c.node), 0, 1)) * (1 - smoothOff)
+          if (w <= 0) continue
+          if (!moved) camera.updateMatrixWorld()
+          moved = true
+          c.mesh.localToWorld(tmpVec.current.copy(c.local))
+          camera.worldToLocal(tmpVec.current)
+          camera.translateX(tmpVec.current.x * w)
+          camera.updateMatrixWorld()
         }
       }
       if (camera.fov !== glbCam.fov) {
